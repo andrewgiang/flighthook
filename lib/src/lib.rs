@@ -53,6 +53,10 @@ pub use flighthook_pureplay::accessory::{
 pub use flighthook_pureplay::connect::{
     Config as PureplayConfig, DEFAULT_ADDRESS as PUREPLAY_DEFAULT_ADDRESS,
 };
+/// The webcam putting driver's settings and the types of their fields.
+pub use flighthook_putting::config::{
+    Config as WebcamPuttConfig, Target as WebcamPuttTarget, VideoMode as WebcamPuttVideoMode,
+};
 pub use flightrelay::config::{ConfigError, DriverConfig};
 pub use flightrelay::mock::MockConfig;
 pub use flightrelay::{

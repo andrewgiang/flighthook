@@ -140,6 +140,7 @@ impl LegacyFlighthookConfig {
             r10: HashMap::new(),
             square: HashMap::new(),
             exputt: HashMap::new(),
+            webcam_putt: HashMap::new(),
             trackball: HashMap::new(),
             mock_monitor: self.mock_monitor,
             openconnect_server: HashMap::new(),
@@ -324,6 +325,7 @@ fn parse(path: &Path, contents: &str) -> Result<FlighthookConfig, String> {
                     .or_else(|| driver_type_error::<flighthook::R10Section>(contents))
                     .or_else(|| driver_type_error::<flighthook::SquareSection>(contents))
                     .or_else(|| driver_type_error::<flighthook::ExPuttSection>(contents))
+                    .or_else(|| driver_type_error::<flighthook::WebcamPuttSection>(contents))
                     .or_else(|| driver_type_error::<flighthook::TrackballSection>(contents))
                     .unwrap_or_else(|| fault(contents, &e));
                 tracing::warn!("failed to parse {}: {fault}", path.display());

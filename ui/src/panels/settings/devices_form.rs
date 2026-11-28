@@ -198,6 +198,9 @@ pub(crate) struct DeviceFormEntry {
     /// Trackball: the driver's settings, every one a field; `None` on a card
     /// of another type.
     pub(crate) trackball: Option<Box<trackball::TrackballForm>>,
+    /// Webcam Putting: the driver's settings, every one a field; `None` on a
+    /// card of another type.
+    pub(crate) webcam_putt: Option<Box<webcam_putt::WebcamPuttForm>>,
     /// The card's device driver settings as saved, as JSON; `None` for a
     /// card not saved yet or one that runs no device driver. A refused
     /// value blocks a save only when the card changes it
@@ -434,6 +437,7 @@ impl DeviceFormEntry {
             mevo: d.clone(),
             mock: MockConfig::default(),
             trackball: None,
+            webcam_putt: None,
             saved_driver: serde_json::to_value(d).ok(),
             cam: Box::default(),
             dirty: false,
@@ -482,6 +486,7 @@ impl DeviceFormEntry {
             mevo: MevoConfig::default(),
             mock: MockConfig::default(),
             trackball: None,
+            webcam_putt: None,
             saved_driver: serde_json::to_value(&s.driver).ok(),
             cam: Box::default(),
             dirty: false,
@@ -501,6 +506,7 @@ impl DeviceFormEntry {
             mevo: MevoConfig::default(),
             mock: MockConfig::default(),
             trackball: None,
+            webcam_putt: None,
             saved_driver: serde_json::to_value(&s.driver).ok(),
             ball_type: 0,
             tee_height_val: "1.5".into(),
@@ -552,6 +558,7 @@ impl DeviceFormEntry {
             mevo: MevoConfig::default(),
             mock: MockConfig::default(),
             trackball: None,
+            webcam_putt: None,
             saved_driver: serde_json::to_value(&s.driver).ok(),
             cam: Box::default(),
             dirty: false,
@@ -587,6 +594,7 @@ impl DeviceFormEntry {
             mevo: MevoConfig::default(),
             mock: MockConfig::default(),
             trackball: None,
+            webcam_putt: None,
             saved_driver: None,
             cam: Box::default(),
             dirty: false,
@@ -650,6 +658,7 @@ impl DeviceFormEntry {
             mevo: MevoConfig::default(),
             mock: MockConfig::default(),
             trackball: None,
+            webcam_putt: None,
             saved_driver: None,
             cam: Box::default(),
             dirty: false,
@@ -663,6 +672,17 @@ impl DeviceFormEntry {
             trackball: Some(Box::new(trackball::TrackballForm::new(&s.driver))),
             saved_driver: serde_json::to_value(&s.driver).ok(),
             ..Self::blank(id, "trackball")
+        }
+    }
+
+    pub(crate) fn from_webcam_putt(id: &str, s: &flighthook::WebcamPuttSection) -> Self {
+        Self {
+            name: s.name.clone(),
+            enabled: s.enabled,
+            impact_lead: impact_lead_text(s.impact_lead_s),
+            webcam_putt: Some(Box::new(webcam_putt::WebcamPuttForm::new(&s.driver))),
+            saved_driver: serde_json::to_value(&s.driver).ok(),
+            ..Self::blank(id, "webcam_putt")
         }
     }
 
@@ -698,6 +718,11 @@ impl DeviceFormEntry {
             "r10" => self.r10_config().validate().err().map(|e| e.to_string()),
             "square" => self.square_config().validate().err().map(|e| e.to_string()),
             "exputt" => self.exputt_config().validate().err().map(|e| e.to_string()),
+            "webcam_putt" => self
+                .webcam_putt_config()
+                .validate()
+                .err()
+                .map(|e| e.to_string()),
             "trackball" => self
                 .trackball_config()
                 .validate()
@@ -716,6 +741,7 @@ impl DeviceFormEntry {
             "r10" => serde_json::to_value(self.r10_config()).ok(),
             "square" => serde_json::to_value(self.square_config()).ok(),
             "exputt" => serde_json::to_value(self.exputt_config()).ok(),
+            "webcam_putt" => serde_json::to_value(self.webcam_putt_config()).ok(),
             "trackball" => serde_json::to_value(self.trackball_config()).ok(),
             _ => None,
         }
@@ -730,6 +756,12 @@ impl DeviceFormEntry {
                 .trackball
                 .as_deref()
                 .and_then(trackball::TrackballForm::unparsable);
+        }
+        if self.is_webcam_putt() {
+            return self
+                .webcam_putt
+                .as_deref()
+                .and_then(webcam_putt::WebcamPuttForm::unparsable);
         }
         self.unparsable_field()
             .map(|field| format!("{field}: not a number"))
@@ -904,6 +936,24 @@ impl DeviceFormEntry {
         self.trackball.as_deref().map_or_else(
             || trackball::TrackballForm::default().config(),
             trackball::TrackballForm::config,
+        )
+    }
+
+    pub(crate) fn is_webcam_putt(&self) -> bool {
+        self.monitor_type == "webcam_putt"
+    }
+
+    /// The Webcam Putting fields; a new card's when the entry has none yet.
+    pub(crate) fn webcam_putt_form(&mut self) -> &mut webcam_putt::WebcamPuttForm {
+        self.webcam_putt.get_or_insert_with(Box::default)
+    }
+
+    /// The Webcam Putting driver settings the fields give (a new card's when
+    /// the entry has none).
+    pub(super) fn webcam_putt_config(&self) -> flighthook::WebcamPuttConfig {
+        self.webcam_putt.as_deref().map_or_else(
+            flighthook::WebcamPuttConfig::default,
+            webcam_putt::WebcamPuttForm::config,
         )
     }
 

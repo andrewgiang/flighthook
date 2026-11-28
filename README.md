@@ -40,6 +40,7 @@ card in Settings has its guide in the [docs index](docs/README.md).
 | [Square Golf Omni](docs/devices/square-golf.md)      | BLE (GATT)              | [allsquare](https://crates.io/crates/allsquare) | Supported        |
 | [Garmin R10](docs/devices/garmin-r10.md)             | BLE / GFDI / Protobuf   | [tenover](https://crates.io/crates/tenover)     | Supported        |
 | ExPutt RG                                            | WiFi                    | [threeputt](https://crates.io/crates/threeputt) | Alpha            |
+| [Webcam Putting](docs/devices/webcam-putting.md)     | USB webcam (UVC, MJPEG) | built-in (flighthook-putting)                   | Alpha            |
 | [Trackball](docs/devices/trackball.md)               | Linux evdev (any mouse) | [thumbswing](https://crates.io/crates/thumbswing) | Alpha (Linux)  |
 | [Pureplay Accessory](docs/devices/pureplay.md)       | WebSocket (JSON, port 9770) | built-in (Pureplay Accessory API)           | Beta             |
 | [Other launch monitor software (Open Connect)](docs/devices/open-connect.md) | TCP (JSON, port 921) | built-in (Open Connect server) | Alpha |
@@ -726,6 +727,10 @@ name = "ExPutt"
 # address is optional — omit it to find the device on the network.
 address = "192.168.1.50"
 
+# A webcam above the putting mat (alpha); every other key is optional.
+[webcam_putt.0]
+name = "Webcam Putting"
+
 [trackball.0]
 name = "Trackball"
 # device is optional — omit it to use the only trackball or mouse (Linux).
@@ -761,7 +766,7 @@ height = 168.0                 # cm, 100 to 250; optional
 `[simulation]` and `[replay]` (camera clips, see
 [Cameras](docs/devices/cameras.md)) are single global tables. Section
 prefixes encode component type: `webserver`, `mevo`, `r10`, `square`,
-`exputt`, `trackball`, `openconnect_server`, `pureplay_accessory`,
+`exputt`, `webcam_putt`, `trackball`, `openconnect_server`, `pureplay_accessory`,
 `mock_monitor`, `openconnect_client`, `pureplay`, `random_club`, `camera`. The
 index after the dot (`0`, `1`, ...) identifies the instance. Each card also
 holds an `actor_id`, generated once and kept, which is how the card is known

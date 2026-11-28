@@ -90,6 +90,7 @@ fn the_setting_round_trips_on_every_launch_monitor_section() {
         "r10",
         "square",
         "exputt",
+        "webcam_putt",
         "mock_monitor",
         "openconnect_server",
     ] {

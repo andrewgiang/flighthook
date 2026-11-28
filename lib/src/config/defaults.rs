@@ -28,6 +28,7 @@ impl Default for FlighthookConfig {
             r10: std::collections::HashMap::new(),
             square: std::collections::HashMap::new(),
             exputt: std::collections::HashMap::new(),
+            webcam_putt: std::collections::HashMap::new(),
             trackball: std::collections::HashMap::new(),
             mock_monitor: std::collections::HashMap::new(),
             openconnect_server: std::collections::HashMap::new(),
@@ -97,6 +98,19 @@ impl Default for TrackballSection {
             enabled: true,
             actor_id: None,
             driver,
+        }
+    }
+}
+
+impl Default for WebcamPuttSection {
+    fn default() -> Self {
+        Self {
+            actor_id: None,
+            name: "Webcam Putting".into(),
+            enabled: true,
+            impact_lead_s: None,
+            // The only camera, its fastest mode, the target to the right.
+            driver: WebcamPuttConfig::default(),
         }
     }
 }

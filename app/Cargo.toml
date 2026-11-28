@@ -60,6 +60,8 @@ threeputt = { version = "0.3.0", features = ["driver"] }
 # A camera's video mode (`stance::FormatRequest`) is checked when the config
 # resolves; the cameras themselves are `flighthook-cameras`.
 stance = { version = "0.0.6", features = ["pose", "pose-download"] }
+# The webcam putting driver (`driver`: `flighthook_putting::driver::WebcamPutt`).
+flighthook-putting = { version = "0.3.1", path = "../putting", features = ["driver"] }
 # The Trackball's device driver (`driver`: `thumbswing::driver::Thumbswing`).
 # It reads Linux evdev; on other platforms it builds and its connect reports
 # that the trackball is not supported there.

@@ -18,6 +18,7 @@ pub mod square;
 pub mod system;
 pub mod trackball;
 pub mod web;
+pub mod webcam_putt;
 
 use std::collections::HashMap;
 use std::net::SocketAddr;
@@ -191,6 +192,16 @@ pub fn resolve_actors(config: &FlighthookConfig) -> Vec<ResolvedActor> {
         });
     }
 
+    // Webcam putting cards
+    for (index, section) in &config.webcam_putt {
+        let id = global_id("webcam_putt", index);
+        actors.push(ResolvedActor {
+            id,
+            name: section.name.clone(),
+            actor: Box::new(webcam_putt::WebcamPuttActor::new(section.clone())),
+        });
+    }
+
     // Trackballs
     for (index, section) in &config.trackball {
         let id = global_id("trackball", index);
@@ -352,6 +363,9 @@ pub fn actor_names(config: &FlighthookConfig) -> HashMap<String, String> {
     }
     for (index, section) in &config.exputt {
         names.insert(global_id("exputt", index), section.name.clone());
+    }
+    for (index, section) in &config.webcam_putt {
+        names.insert(global_id("webcam_putt", index), section.name.clone());
     }
     for (index, section) in &config.trackball {
         names.insert(global_id("trackball", index), section.name.clone());

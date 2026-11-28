@@ -529,6 +529,10 @@ pub(crate) fn actor_fields(
                 trackball::fields(ui, dev, field_width, wide_width);
             }
 
+            if dev.is_webcam_putt() {
+                refresh = webcam_putt::fields(ui, dev, cameras, field_width, wide_width);
+            }
+
             if dev.has_camera_timing() {
                 camera_timing_field(ui, dev, field_width);
             }

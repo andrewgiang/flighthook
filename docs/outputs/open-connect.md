@@ -38,7 +38,8 @@ card's actor id (`actor_id` in its section); the file may name a card by its key
 
 Each shot type (Full, Chipping, Putting) has a **Monitor** pick on the card:
 **Any** takes the shots of every launch monitor, or one launch monitor. This is
-how a Mevo+ can serve full swings and an ExPutt the putts. The pick is saved by
+how a Mevo+ can serve full swings and an ExPutt or a
+[Webcam Putting](../devices/webcam-putting.md) card the putts. The pick is saved by
 the launch monitor card's actor id. Removing a launch monitor card and adding it
 again gives it a new id, so a routing that named the old one reads **Missing
 monitor** until you pick the monitor again. A shot from a launch monitor that

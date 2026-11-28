@@ -17,6 +17,7 @@ const PAGES: &[(&str, &str)] = &[
     ("r10", "devices/garmin-r10.md"),
     ("square", "devices/square-golf.md"),
     ("exputt", "devices/exputt.md"),
+    ("webcam_putt", "devices/webcam-putting.md"),
     ("trackball", "devices/trackball.md"),
     ("mock_monitor", "devices/mock.md"),
     ("openconnect_server", "devices/open-connect.md"),

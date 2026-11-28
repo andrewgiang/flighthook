@@ -236,6 +236,48 @@ impl DeviceSection for ExPuttSection {
     }
 }
 
+/// A webcam putting instance (alpha; flighthook-putting's driver): a camera
+/// above the putting mat whose pictures are tracked for putts, with no color
+/// or light calibration.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct WebcamPuttSection {
+    #[serde(default)]
+    pub name: String,
+    /// Whether the card is on. A section that is off keeps its settings
+    /// and runs no actor. Defaults to true, and is left out of the config
+    /// file then.
+    #[serde(default = "default_true", skip_serializing_if = "is_true")]
+    pub enabled: bool,
+    /// The card's FRP actor id, generated once and kept, so the card stays
+    /// the same actor across restarts. Absent until flighthook first runs
+    /// with the card.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub actor_id: Option<String>,
+    /// Seconds before the shot's trigger time that the stroke's impact
+    /// happened, for the cameras' clips (beta), 0 to [`MAX_IMPACT_LEAD_S`].
+    /// Absent uses the device's default ([`impact_lead_default_s`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub impact_lead_s: Option<f64>,
+    /// The driver's settings: `camera` (unset uses the only camera), `mode`,
+    /// `aim`, `aim_offset_deg`, `mirrored` and `mm_per_px`. Each is left out
+    /// of the file while at its default.
+    #[serde(flatten)]
+    pub driver: WebcamPuttConfig,
+}
+
+impl DeviceSection for WebcamPuttSection {
+    type Driver = WebcamPuttConfig;
+    const KIND: &'static str = "webcam_putt";
+
+    fn driver(&self) -> &WebcamPuttConfig {
+        &self.driver
+    }
+
+    fn sections(config: &FlighthookConfig) -> &std::collections::HashMap<String, Self> {
+        &config.webcam_putt
+    }
+}
+
 /// A trackball launch monitor instance (alpha; thumbswing's device driver):
 /// a trackball or mouse read on Linux, where pulling the ball back and
 /// pushing it forward makes a full shot. Every value is synthesized from the

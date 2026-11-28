@@ -73,6 +73,7 @@ impl ActorFormEntry {
                 "r10" => "R10",
                 "square" => "Square Golf Omni",
                 "exputt" => "ExPutt",
+                "webcam_putt" => "Webcam Putting",
                 "trackball" => "Trackball",
                 "openconnect_server" => "Open Connect Server",
                 "pureplay_accessory" => "Pureplay Accessory",
@@ -100,6 +101,9 @@ impl ActorFormEntry {
                 }
                 "exputt" => {
                     "ExPutt RG putting device — WiFi; put the device in its mobile mode on the same network. Leave the IP address blank to find it automatically"
+                }
+                "webcam_putt" => {
+                    "Webcam putting (alpha) — a camera above the putting mat measures each putt's speed and direction, with no color or light calibration. It looks only in Putting mode"
                 }
                 "trackball" => {
                     "Trackball (alpha) — a trackball or mouse on this computer (Linux): pull the ball back, then push it forward, for a full shot. Every value is made from the swing"
@@ -220,6 +224,7 @@ pub(super) fn new_actor_entry(preset: &AddPreset, id: String) -> Option<ActorFor
             },
             mock: MockConfig::default(),
             trackball: (type_key == "trackball").then(Box::default),
+            webcam_putt: (type_key == "webcam_putt").then(Box::default),
             saved_driver: None,
             cam: Box::default(),
             dirty: true,
@@ -251,8 +256,8 @@ pub(super) fn new_actor_entry(preset: &AddPreset, id: String) -> Option<ActorFor
     };
     match type_key {
         "mevo" => Some(device(1)),
-        "square" | "r10" | "exputt" | "trackball" | "openconnect_server" | "pureplay_accessory"
-        | "camera" => Some(device(0)),
+        "square" | "r10" | "exputt" | "webcam_putt" | "trackball" | "openconnect_server"
+        | "pureplay_accessory" | "camera" => Some(device(0)),
         "openconnect_client" | "pureplay" => Some(integration()),
         _ => None,
     }

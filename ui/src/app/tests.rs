@@ -1055,8 +1055,9 @@ fn welcome_boxes(marks: &crate::panels::devices::Marks) -> Vec<&str> {
 
 /// The welcome screen lists what the Devices tab's (+) menus offer for
 /// launch monitors and Software (the Pureplay Accessory card once,
-/// among the launch monitors), without the cameras, and the Trackball
-/// only where the server reads one.
+/// among the launch monitors), without the cameras and Webcam Putting
+/// (which needs a camera aimed first), and the Trackball only where the
+/// server reads one.
 #[test]
 fn the_welcome_screen_offers_every_preset_of_the_add_menus() {
     for trackball in [false, true] {
@@ -1066,6 +1067,8 @@ fn the_welcome_screen_offers_every_preset_of_the_add_menus() {
         let mut want: Vec<&str> = [CardGroup::LaunchMonitors, CardGroup::Software]
             .into_iter()
             .flat_map(|g| cards::offered(g, trackball))
+            // Set up on its page (a camera to aim), not ticked here.
+            .filter(|p| p.type_key != "webcam_putt")
             .map(|p| p.label)
             .collect();
         want.sort_unstable();

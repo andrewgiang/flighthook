@@ -13,6 +13,7 @@ card labels them.
 | Devices | Garmin R10 | [Garmin R10](devices/garmin-r10.md) |
 | Devices | Square Golf Omni | [Square Golf](devices/square-golf.md) |
 | Devices | ExPutt | [ExPutt RG](devices/exputt.md) |
+| Devices | Webcam Putting | [Webcam Putting](devices/webcam-putting.md) |
 | Devices | Trackball | [Trackball](devices/trackball.md) |
 | Devices | Open Connect Server | [Open Connect Server](devices/open-connect.md) |
 | Devices | Mock | [Mock launch monitor](devices/mock.md) |

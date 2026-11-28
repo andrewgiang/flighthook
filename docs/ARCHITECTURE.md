@@ -15,6 +15,7 @@ export) roles.
 | `flighthook-app` | `app/` | the binary: actors, the bus, state and the web server |
 | `flighthook-ui` | `ui/` | the dashboard (egui, native and WASM) |
 | `flighthook-cameras` | `cameras/` | the swing cameras: the camera loop, the replay clip store, the frame slots and body tracking ([Cameras and replay](#cameras-and-replay)) |
+| `flighthook-putting` | `putting/` | webcam putting (alpha): the tracker that finds the ball in a camera's frames and measures a putt's speed and direction, with no color or light calibration, its settings (feature `config`, built by the WASM UI too) and its flightrelay driver (feature `driver`); `examples/replay.rs` runs a recording through the tracker ([Webcam Putting card](#actors)) |
 | `flighthook-pureplay`, `flighthook-openconnect` | `integrations/` | the simulator and game drivers ([Integration crates](#integration-crates)) |
 
 ## Config Model
@@ -85,6 +86,10 @@ address = "127.0.0.1:921"
 - `[square.<idx>]` -- Square Golf Omni BLE device instance
 - `[exputt.<idx>]` -- ExPutt RG putting device over WiFi (optional IP address;
   found on the local network when absent)
+- `[webcam_putt.<idx>]` -- Webcam Putting (alpha): a camera above the putting
+  mat that measures putts (flighthook-putting's driver; its settings `camera`,
+  `mode`, `aim`, `aim_offset_deg`, `mirrored` and `mm_per_px` sit in the same
+  table, each left out at its default)
 - `[trackball.<idx>]` -- Trackball (alpha): a trackball or mouse on Linux
   turned into a launch monitor (thumbswing's driver; its settings `device`,
   `club`, `hand`, `cpi`, `report_limit` and the `thresholds` and `tuning`
@@ -887,6 +892,7 @@ pub enum ConfigAction {
     UpsertR10 { index: String, section: R10Section },
     UpsertSquare { index: String, section: SquareSection },
     UpsertExPutt { index: String, section: ExPuttSection },          // "upsert_exputt"
+    UpsertWebcamPutt { index: String, section: WebcamPuttSection },
     UpsertTrackball { index: String, section: TrackballSection },
     UpsertOpenConnectServer { index: String, section: OpenConnectServerSection },
     UpsertOpenConnectClient { index: String, section: OpenConnectClientSection },  // `upsert_gs_pro` also read
@@ -1362,6 +1368,39 @@ refuses nothing it can read, and any change of its settings restarts the
 card. The advertised name is the FRP device id. Closing disarms the Omni
 and disconnects it on both backends (it takes one central at a time), so
 the card is exclusive: a new instance waits for the old one to close.
+
+**Webcam Putting card** (alpha): flighthook-putting's driver
+(`flighthook_putting::driver::WebcamPutt`) on `DriverActor`
+(`actors::webcam_putt::WebcamPuttHooks`: section `WebcamPuttSection`, source
+`WebcamPutt`, measured; nothing else added). The driver opens the camera the
+`camera` setting names, or the only one, through stance on a helper thread
+(`phase: connecting`), in the fastest MJPEG mode at least 640 pixels wide at
+its smallest size unless `mode` names one, and reads it from stance's capture
+ring (`phase: measuring`; `device_info` is the camera's name and mode, the FRP
+device id the camera's id). Each frame is decoded and handed to the crate's
+`Tracker`, which needs no color or light settings: it takes the mat's color
+as the color most of a grid of the frame's pixels have, compares every pixel
+to it by hue angle and relative brightness (which a shadow or a brighter lamp
+does not move), takes the largest round blob that stands out and lies still
+for 0.4 s as the ball, learns that ball's color then, and from there on
+counts a pixel as ball when it is at least halfway from mat to ball. A putt
+is the armed ball leaving its spot: speed from its leading edge over the
+frames it is followed for (up to 0.15 s), direction from the rest spot to
+its last center against the aim line, scale from the resting ball's radius
+(21.335 mm) unless `mm_per_px` is set. The putt is `shot.trigger` (dated at
+the strike) → `shot.launch` (speed and azimuth only) → `shot.finished`; a
+stroke outside 0.5 to 25 mph or 40° of the aim line, or seen moving in fewer
+than two frames, is not sent and named in the `last_misread` telemetry. The
+driver's fixed mode is putting, and it reads the camera only while the turn's
+mode is putting: outside it frames are dropped undecoded, the tracker is
+reset and the card is blocked by `not_armed`; in it the card is ready while a
+ball is armed. An enabled card makes the Shot Type picker available
+(`shot_type_available`). A camera that cannot be opened is an alert and a
+retry with the SDK backoff; an unsupported platform gives up. The card is
+exclusive (one program reads a camera at a time). `camera` or `mode` changes
+restart it; the aim, the mirror and the scale apply to the next frame. The
+tracker is tested on rendered scenes (`synth`: balls, mats, uneven light,
+shadows, noise, exposure blur), the driver over a fake `Feed` of them.
 
 **ExPutt card**: threeputt's device driver (`threeputt::driver::ExPutt`) on
 `DriverActor` (`actors::exputt::ExPuttHooks`: section `ExPuttSection`, source
@@ -2152,7 +2191,8 @@ A launch monitor card can run on a flightrelay device driver
 (`flightrelay::driver::FrpDriver`): the FlightScope Mevo+, Gen2 and Xi
 (`ironsight::driver::Mevo`), the R10 (`tenover::driver::R10`), the Square
 Golf Omni (`allsquare::driver::Omni`), the ExPutt
-(`threeputt::driver::ExPutt`), the trackball
+(`threeputt::driver::ExPutt`), the webcam putting card
+(`flighthook_putting::driver::WebcamPutt`), the trackball
 (`thumbswing::driver::Thumbswing`) and the mock
 (`flightrelay::mock::MockDriver`) do. The driver owns the device (connect,
 session, shots, telemetry, raw frames); `actors::driver::DriverActor<D, H>`
@@ -2165,7 +2205,8 @@ a software driver's hooks also `route`, see
 The FlightScope's are `actors::mevo::MevoHooks` (its `before_finished`
 estimates a launch-only chip's spin and publishes it as the card's own `assumed` flight),
 the R10's `actors::r10::R10Hooks`, the Square Golf's
-`actors::square::SquareHooks`, the ExPutt's `actors::exputt::ExPuttHooks`
+`actors::square::SquareHooks`, the webcam putting card's
+`actors::webcam_putt::WebcamPuttHooks` (no processing of its own), the ExPutt's `actors::exputt::ExPuttHooks`
 (its `action` is Find mat, its `on_frp` puts the driver's discovery hint in
 the card's words), the trackball's `actors::trackball::TrackballHooks` and
 the mock's `actors::mock::MockHooks` (no processing of their own).

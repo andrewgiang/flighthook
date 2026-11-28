@@ -49,6 +49,7 @@ pub(super) fn scoped_action(scope: &str, config: &FlighthookConfig) -> Option<Co
         "r10" => upsert!(r10, UpsertR10),
         "square" => upsert!(square, UpsertSquare),
         "exputt" => upsert!(exputt, UpsertExPutt),
+        "webcam_putt" => upsert!(webcam_putt, UpsertWebcamPutt),
         "trackball" => upsert!(trackball, UpsertTrackball),
         "openconnect_server" => upsert!(openconnect_server, UpsertOpenConnectServer),
         "openconnect_client" => upsert!(openconnect_client, UpsertOpenConnectClient),
@@ -92,6 +93,7 @@ pub(super) fn enable_refusal(
                 "mevo" => copy!(mevo),
                 "square" => copy!(square),
                 "exputt" => copy!(exputt),
+                "webcam_putt" => copy!(webcam_putt),
                 "trackball" => copy!(trackball),
                 "openconnect_server" => copy!(openconnect_server),
                 "openconnect_client" => copy!(openconnect_client),
@@ -251,6 +253,10 @@ pub(super) fn invalid_driver_setting(
         ConfigAction::UpsertExPutt { index, section } => {
             section.changed_driver_error(saved.exputt.get(index), &format!("exputt.{index}"))
         }
+        ConfigAction::UpsertWebcamPutt { index, section } => section.changed_driver_error(
+            saved.webcam_putt.get(index),
+            &format!("webcam_putt.{index}"),
+        ),
         ConfigAction::UpsertTrackball { index, section } => {
             section.changed_driver_error(saved.trackball.get(index), &format!("trackball.{index}"))
         }
@@ -293,6 +299,9 @@ pub(super) fn invalid_impact_lead(action: &ConfigAction) -> Option<String> {
         ConfigAction::UpsertR10 { index, section } => ("r10", index, section.impact_lead_s),
         ConfigAction::UpsertSquare { index, section } => ("square", index, section.impact_lead_s),
         ConfigAction::UpsertExPutt { index, section } => ("exputt", index, section.impact_lead_s),
+        ConfigAction::UpsertWebcamPutt { index, section } => {
+            ("webcam_putt", index, section.impact_lead_s)
+        }
         ConfigAction::UpsertMockMonitor { index, section } => {
             ("mock_monitor", index, section.impact_lead_s)
         }

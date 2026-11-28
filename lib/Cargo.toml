@@ -32,6 +32,9 @@ threeputt = { version = "0.3.0", default-features = false, features = ["config"]
 # The Trackball driver's settings (`thumbswing::Config`, the `config`
 # feature: no device stack, so the WASM UI builds it too).
 thumbswing = { version = "0.0.4", default-features = false, features = ["config"] }
+# The webcam putting card's settings (`config::Config`, the `config`
+# feature: no camera code, so the WASM UI builds it too).
+flighthook-putting = { version = "0.3.1", path = "../putting", features = ["config"] }
 # The Pureplay cards' settings (`connect::Config`, `accessory::Config`, the
 # `config` feature: no network code, so the WASM UI builds it too).
 flighthook-pureplay = { version = "0.3.1", path = "../integrations/pureplay", default-features = false, features = ["config"] }

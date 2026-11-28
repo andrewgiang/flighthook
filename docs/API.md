@@ -1401,7 +1401,7 @@ running flighthook.
   `data.launch` and `data.flight`; a schema 1 line has both in one `data.ball` block. The `flighthook` crate's
   `ShotExport` reads schema 1 into the schema 2 shape and schema 2 and 3 lines as they are.
 - `time`: when `shot.trigger` reached the web layer (host clock, RFC 3339 UTC).
-- `device`: `kind` (`flightscope`, `square_golf`, `garmin_r10`, `exputt`,
+- `device`: `kind` (`flightscope`, `square_golf`, `garmin_r10`, `exputt`, `webcam_putt`,
   `trackball`, `openconnect`, `pureplay`, `mock`, `autochip`, and `frp` for a remote launch monitor (beta), whose `actor` is its FRP actor id) plus manufacturer,
   model and firmware as the device reported them.
   FlightScope: `model` is the product (`Mevo+`, `Mevo Gen2`, `Mevo` when the
@@ -1831,7 +1831,7 @@ Full persisted config (mirrors `config.toml`).
   `height` (centimeters, 100 to 250). A save with a golfer that has no name, an identifier that is not a golfer id, an
   id in two golfers or a height out of range is `400`. Saving with `?scope=golfers` returns the golfers as saved
   (see below). Omitted while empty
-- Keys are type-prefixed global IDs: `mevo.0`, `r10.0`, `square.0`, `exputt.0`, `trackball.0`, `mock_monitor.0`,
+- Keys are type-prefixed global IDs: `mevo.0`, `r10.0`, `square.0`, `exputt.0`, `webcam_putt.0`, `trackball.0`, `mock_monitor.0`,
   `openconnect_server.0`, `openconnect_client.0`, `pureplay.0`, `pureplay_accessory.0`, `random_club.0`, `webserver.0`,
   `camera.0`
 - `shot_grouping`: the Shots tab's default view, [`ShotGrouping`](#shotgrouping),
@@ -1937,6 +1937,19 @@ Full persisted config (mirrors `config.toml`).
   file holding one loads, and that card does not start and shows the error.
   A change restarts the card. The device must be in its mobile mode on the same network. Its shots are putts: club
   `PT` and Putting mode whatever club is in play, vertical launch 0, no spin
+- `webcam_putt` sections (alpha) have `name` and the webcam putting driver's
+  settings, each omitted while at its default: `camera` (the camera's id as
+  `GET /api/cameras` lists it; absent uses the only camera), `mode` (`auto`,
+  the default, or `WIDTHxHEIGHT@FPS`), `aim` (`right`, the default, `left`,
+  `up` or `down`: the side of the picture the target is on),
+  `aim_offset_deg` (-45 to 45, degrees the aim line is turned clockwise in
+  the picture), `mirrored` and `mm_per_px` (0.05 to 20; absent measures the
+  scale from the ball). A save that changes one into a refused value is
+  rejected with `400` (`"webcam_putt.0: mode: must be auto or a mode like
+  640x480@60"`). A change of `camera` or `mode` restarts the card; the rest
+  applies from the next frame. Its shots are putts: club `PT` and Putting
+  mode whatever club is in play, no vertical launch, no spin. It reads the
+  camera only while the mode is Putting
 - `trackball` sections (alpha) have `name` and the trackball driver's
   settings, each omitted while at its default: `device` (the input to read:
   a `/dev/input/by-id` name, a `/dev/input` path or the name the device
@@ -1973,19 +1986,19 @@ Full persisted config (mirrors `config.toml`).
   rejected with `400`; a config file holding one loads, and that card does
   not start and shows the error. A change restarts the card
 - Every launch monitor, camera and output section (`mevo`, `r10`, `square`,
-  `exputt`, `trackball`, `mock_monitor`, `openconnect_server`,
+  `exputt`, `webcam_putt`, `trackball`, `mock_monitor`, `openconnect_server`,
   `pureplay_accessory`, `camera`, `openconnect_client`, `pureplay`,
   `random_club`) takes `enabled`: `true`
   (the default) runs its actor, `false` turns the card off, keeping its
   section and settings. Omitted while `true`, so a config written before the
   field existed is unchanged; only `enabled = false` is written. Web server
   sections have no `enabled`. See [Turning a card off](#turning-a-card-off)
-- Every launch monitor section (`mevo`, `r10`, `square`, `exputt`,
+- Every launch monitor section (`mevo`, `r10`, `square`, `exputt`, `webcam_putt`,
   `mock_monitor`, `openconnect_server`, `pureplay_accessory`) takes an
   optional `impact_lead_s`:
   seconds, 0 to 5, from the ball's impact to the monitor's `shot.trigger`,
   used to place the cameras' clips (beta). Omitted when unset, which uses the
-  device's default (FlightScope and mock 0, the Pureplay Accessory
+  device's default (FlightScope, Webcam Putting and mock 0, the Pureplay Accessory
   card 0.9, ExPutt 0.5, Square 1, R10 2, Open Connect 2.5, any other 1.5). A save with a value below 0, above 5 or not
   finite is rejected with `400`; one outside that range in the config file is
   ignored. Changes apply from the next shot without restarting anything

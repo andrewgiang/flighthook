@@ -142,17 +142,29 @@ impl OutputSection for OpenConnectClientSection {
     }
 }
 
-/// Why the routing may send unwanted putts: an ExPutt is configured but the
+/// Why the routing may send unwanted putts: an ExPutt or a Webcam Putting
+/// card is configured but the
 /// Putting Monitor accepts any device, so a putt another device also sees
 /// reaches the simulator twice.
 pub(crate) fn putting_routing_warning(
     config: &flighthook::FlighthookConfig,
     routing: &Routing,
 ) -> Option<&'static str> {
-    (!config.exputt.is_empty() && routing.putting_monitor.is_none()).then_some(
-        "an ExPutt is configured but the Putting Monitor is Any, so putts from every \
-         device are sent; set the Putting Monitor to the ExPutt",
-    )
+    if routing.putting_monitor.is_some() {
+        None
+    } else if !config.exputt.is_empty() {
+        Some(
+            "an ExPutt is configured but the Putting Monitor is Any, so putts from every \
+             device are sent; set the Putting Monitor to the ExPutt",
+        )
+    } else if !config.webcam_putt.is_empty() {
+        Some(
+            "a Webcam Putting card is configured but the Putting Monitor is Any, so putts \
+             from every device are sent; set the Putting Monitor to the Webcam Putting card",
+        )
+    } else {
+        None
+    }
 }
 
 /// flighthook's side of a simulator output card with section `S`. See the

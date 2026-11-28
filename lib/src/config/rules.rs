@@ -190,6 +190,9 @@ impl FlighthookConfig {
         rows(&mut out, "r10", &self.r10, |s| s.impact_lead_s);
         rows(&mut out, "square", &self.square, |s| s.impact_lead_s);
         rows(&mut out, "exputt", &self.exputt, |s| s.impact_lead_s);
+        rows(&mut out, "webcam_putt", &self.webcam_putt, |s| {
+            s.impact_lead_s
+        });
         rows(&mut out, "mock_monitor", &self.mock_monitor, |s| {
             s.impact_lead_s
         });
@@ -230,6 +233,7 @@ impl FlighthookConfig {
         off(&mut out, "r10", &self.r10, |s| s.enabled);
         off(&mut out, "square", &self.square, |s| s.enabled);
         off(&mut out, "exputt", &self.exputt, |s| s.enabled);
+        off(&mut out, "webcam_putt", &self.webcam_putt, |s| s.enabled);
         off(&mut out, "trackball", &self.trackball, |s| s.enabled);
         off(&mut out, "mock_monitor", &self.mock_monitor, |s| s.enabled);
         off(
@@ -266,7 +270,7 @@ impl FlighthookConfig {
 
     /// Whether the Shot Type picker has anything to steer: an enabled launch
     /// monitor card of a type that takes the shot type as a hint (Mevo,
-    /// Trackball, Mock), or an enabled output card that routes chips or
+    /// Trackball, Webcam Putting, Mock), or an enabled output card that routes chips or
     /// putts to a specific launch monitor (`chipping_monitor` or
     /// `putting_monitor` set; "any" and `full_monitor` alone do not count).
     #[must_use]
@@ -276,6 +280,7 @@ impl FlighthookConfig {
         };
         self.mevo.values().any(|s| s.enabled)
             || self.trackball.values().any(|s| s.enabled)
+            || self.webcam_putt.values().any(|s| s.enabled)
             || self.mock_monitor.values().any(|s| s.enabled)
             || self
                 .openconnect_client
@@ -361,6 +366,7 @@ impl FlighthookConfig {
             r10,
             square,
             exputt,
+            webcam_putt,
             trackball,
             mock_monitor,
             openconnect_server,
@@ -435,6 +441,7 @@ impl FlighthookConfig {
             r10,
             square,
             exputt,
+            webcam_putt,
             trackball,
             mock_monitor,
             openconnect_server,
@@ -491,6 +498,7 @@ impl FlighthookConfig {
             r10,
             square,
             exputt,
+            webcam_putt,
             trackball,
             mock_monitor,
             openconnect_server,
@@ -531,6 +539,7 @@ impl FlighthookConfig {
             r10,
             square,
             exputt,
+            webcam_putt,
             trackball,
             mock_monitor,
             openconnect_server,
@@ -609,6 +618,7 @@ impl FlighthookConfig {
             .or_else(|| first_driver_error::<R10Section>(self, None))
             .or_else(|| first_driver_error::<SquareSection>(self, None))
             .or_else(|| first_driver_error::<ExPuttSection>(self, None))
+            .or_else(|| first_driver_error::<WebcamPuttSection>(self, None))
             .or_else(|| first_driver_error::<TrackballSection>(self, None))
     }
 
@@ -623,6 +633,7 @@ impl FlighthookConfig {
             .or_else(|| first_driver_error::<R10Section>(self, Some(saved)))
             .or_else(|| first_driver_error::<SquareSection>(self, Some(saved)))
             .or_else(|| first_driver_error::<ExPuttSection>(self, Some(saved)))
+            .or_else(|| first_driver_error::<WebcamPuttSection>(self, Some(saved)))
             .or_else(|| first_driver_error::<TrackballSection>(self, Some(saved)))
     }
 
@@ -633,6 +644,7 @@ impl FlighthookConfig {
             || !self.r10.is_empty()
             || !self.square.is_empty()
             || !self.exputt.is_empty()
+            || !self.webcam_putt.is_empty()
             || !self.trackball.is_empty()
             || !self.mock_monitor.is_empty()
             || !self.openconnect_server.is_empty()
@@ -655,6 +667,7 @@ mod tests {
             "r10",
             "square",
             "exputt",
+            "webcam_putt",
             "trackball",
             "mock_monitor",
             "openconnect_server",

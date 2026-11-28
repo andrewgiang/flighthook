@@ -2176,6 +2176,10 @@ fn every_cards_source_is_its_drivers() {
     source_matches::<tenover::driver::R10, crate::actors::r10::R10Hooks>();
     source_matches::<allsquare::driver::Omni, crate::actors::square::SquareHooks>();
     source_matches::<threeputt::driver::ExPutt, crate::actors::exputt::ExPuttHooks>();
+    source_matches::<
+        flighthook_putting::driver::WebcamPutt,
+        crate::actors::webcam_putt::WebcamPuttHooks,
+    >();
     source_matches::<thumbswing::driver::Thumbswing, crate::actors::trackball::TrackballHooks>();
     source_matches::<FakeDriver, FakeHooks>();
 }
@@ -2466,6 +2470,40 @@ fn host_keys_never_collide_with_driver_keys() {
     assert_eq!(
         driver_keys::<flighthook::ExPuttConfig>(),
         BTreeSet::from(["address".to_owned()])
+    );
+
+    let webcam = flighthook::WebcamPuttSection {
+        name: "Mat".into(),
+        actor_id: Some("lm-1".into()),
+        enabled: false,
+        impact_lead_s: Some(0.5),
+        driver: flighthook::WebcamPuttConfig::default(),
+    };
+    let full = flighthook::WebcamPuttSection {
+        driver: flighthook::WebcamPuttConfig {
+            camera: Some("cam-1".into()),
+            mode: "640x480@60".into(),
+            aim: flighthook::WebcamPuttTarget::Up,
+            aim_offset_deg: 2.0,
+            mirrored: true,
+            mm_per_px: Some(1.1),
+        },
+        ..webcam.clone()
+    };
+    keys_apart(&webcam, &full);
+    assert_eq!(
+        driver_keys::<flighthook::WebcamPuttConfig>(),
+        BTreeSet::from(
+            [
+                "camera",
+                "mode",
+                "aim",
+                "aim_offset_deg",
+                "mirrored",
+                "mm_per_px"
+            ]
+            .map(String::from)
+        )
     );
 
     // The trackball's settings flatten their device config, so serde

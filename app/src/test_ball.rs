@@ -155,9 +155,9 @@ pub(crate) fn outputs(card: &str, mode: Option<Mode>, messages: &[crate::bus::Bu
             }
         }
         let mut data = crate::actors::web::stored::stored_data(&shot, Some(card), path.as_ref());
-        // The ExPutt card registers its driver's fixed putting mode, so the
+        // The ExPutt and Webcam Putting cards register its driver's fixed putting mode, so the
         // store stamps the putter on its shots.
-        if card.starts_with("exputt.") {
+        if card.starts_with("exputt.") || card.starts_with("webcam_putt.") {
             data.club_selected = Some(flighthook::Club::Putter);
         }
         let stored = StoredShot {

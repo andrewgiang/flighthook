@@ -115,6 +115,18 @@ fn every_field() -> FlighthookConfig {
             impact_lead_s: None,
             driver: exputt,
         }),
+        webcam_putt: one(WebcamPuttSection {
+            name: "Mat".into(),
+            driver: WebcamPuttConfig {
+                camera: Some("cam-1".into()),
+                mode: "640x480@60".into(),
+                aim: crate::WebcamPuttTarget::Up,
+                aim_offset_deg: -2.5,
+                mirrored: true,
+                mm_per_px: Some(1.1),
+            },
+            ..WebcamPuttSection::default()
+        }),
         trackball: one(TrackballSection {
             actor_id: None,
             name: "Arcade".into(),

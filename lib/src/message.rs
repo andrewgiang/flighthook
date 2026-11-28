@@ -7,7 +7,7 @@ use crate::{
     BodyTrackingSection, CameraSection, ExPuttSection, FlighthookConfig, GolferRecord, MevoSection,
     MockMonitorSection, OpenConnectClientSection, OpenConnectServerSection,
     PureplayAccessorySection, PureplaySection, R10Section, RandomClubSection, SquareSection,
-    TrackballSection, WebserverSection,
+    TrackballSection, WebcamPuttSection, WebserverSection,
 };
 
 /// Re-export flightrelay's ShotKey as the canonical shot correlation type.
@@ -60,6 +60,10 @@ pub enum ConfigAction {
     UpsertExPutt {
         index: String,
         section: ExPuttSection,
+    },
+    UpsertWebcamPutt {
+        index: String,
+        section: WebcamPuttSection,
     },
     UpsertTrackball {
         index: String,

@@ -106,6 +106,13 @@ pub(super) fn apply_config_command(
             });
             scope = Some(format!("exputt.{index}"));
         }
+        ConfigAction::UpsertWebcamPutt { index, section } => {
+            let idx = index.clone();
+            state.system.update(|p| {
+                p.webcam_putt.insert(idx, section.clone());
+            });
+            scope = Some(format!("webcam_putt.{index}"));
+        }
         ConfigAction::UpsertTrackball { index, section } => {
             let idx = index.clone();
             state.system.update(|p| {
@@ -178,6 +185,9 @@ pub(super) fn apply_config_command(
                     }
                     "exputt" => {
                         p.exputt.remove(&idx);
+                    }
+                    "webcam_putt" => {
+                        p.webcam_putt.remove(&idx);
                     }
                     "trackball" => {
                         p.trackball.remove(&idx);

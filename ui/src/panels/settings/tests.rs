@@ -132,6 +132,8 @@ fn settings_cards_group_by_type_then_index() {
             "square.1",
             "exputt.0",
             "exputt.1",
+            "webcam_putt.0",
+            "webcam_putt.1",
             "trackball.0",
             "trackball.1",
             "mock_monitor.0",
@@ -642,6 +644,62 @@ fn saves_keep_the_saved_card_ids() {
         all.random_club["0"].actor_id.as_deref(),
         Some("aaaa000000000002")
     );
+}
+
+/// The Webcam Putting card saves its section as loaded, a new card writes
+/// only its name, an edited field is written, and a number that is not one
+/// keeps the card from saving.
+#[test]
+fn webcam_putt_settings_round_trip_through_the_form() {
+    fn card(form: &mut SettingsForm) -> &mut super::DeviceFormEntry {
+        let at = form.position("webcam_putt.0").unwrap();
+        match &mut form.actors[at] {
+            ActorFormEntry::Device(dev) => dev,
+            _ => panic!("not a device"),
+        }
+    }
+    let json = |section: &flighthook::WebcamPuttSection| serde_json::to_string(section).unwrap();
+    for loaded in [
+        r#"{"name":"Mat","camera":"cam-1","mode":"640x480@60","aim":"up","aim_offset_deg":-2.5,"mirrored":true,"mm_per_px":1.1}"#,
+        r#"{"name":"Webcam Putting"}"#,
+    ] {
+        let section: flighthook::WebcamPuttSection = serde_json::from_str(loaded).unwrap();
+        let mut cfg = FlighthookConfig::default();
+        cfg.webcam_putt.insert("0".into(), section);
+        let mut form = SettingsForm::default();
+        form.load_from(&cfg);
+        let at = form.position("webcam_putt.0").unwrap();
+        assert!(super::actor_valid(&form.actors[at]), "{loaded}");
+        let saved = form.build_actor_request("webcam_putt.0");
+        assert_eq!(json(&saved.webcam_putt["0"]), loaded);
+    }
+
+    let mut cfg = FlighthookConfig::default();
+    cfg.webcam_putt
+        .insert("0".into(), flighthook::WebcamPuttSection::default());
+    let mut form = SettingsForm::default();
+    form.load_from(&cfg);
+    card(&mut form).webcam_putt_form().aim_offset = "3".into();
+    let saved = form.build_actor_request("webcam_putt.0");
+    assert_eq!(
+        json(&saved.webcam_putt["0"]),
+        r#"{"name":"Webcam Putting","aim_offset_deg":3.0}"#
+    );
+    for (field, text, error) in [
+        ("aim_offset", "left", "aim_offset_deg: not a number"),
+        ("aim_offset", "90", "aim_offset_deg: must be -45 to 45"),
+        ("mm_per_px", "0", "mm_per_px: must be 0.05 to 20"),
+    ] {
+        let dev = card(&mut form);
+        *dev.webcam_putt_form() = Default::default();
+        match field {
+            "aim_offset" => dev.webcam_putt_form().aim_offset = text.into(),
+            _ => dev.webcam_putt_form().mm_per_px = text.into(),
+        }
+        assert_eq!(dev.driver_error().as_deref(), Some(error));
+        let at = form.position("webcam_putt.0").unwrap();
+        assert!(!super::actor_valid(&form.actors[at]), "{text}");
+    }
 }
 
 /// The Trackball card saves its section as loaded unless a field

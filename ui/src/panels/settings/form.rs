@@ -73,6 +73,11 @@ pub(super) fn actor_entries(s: &FlighthookConfig) -> Vec<ActorFormEntry> {
             id, section,
         )));
     }
+    for (id, section) in &s.webcam_putt {
+        actors.push(ActorFormEntry::Device(DeviceFormEntry::from_webcam_putt(
+            id, section,
+        )));
+    }
     for (id, section) in &s.trackball {
         actors.push(ActorFormEntry::Device(DeviceFormEntry::from_trackball(
             id, section,
@@ -356,6 +361,7 @@ impl SettingsForm {
             square: HashMap::new(),
             exputt: HashMap::new(),
             trackball: HashMap::new(),
+            webcam_putt: HashMap::new(),
             mock_monitor: HashMap::new(),
             openconnect_server: HashMap::new(),
             openconnect_client: HashMap::new(),
@@ -849,6 +855,11 @@ pub(super) fn set_section(
         "r10" => set(&mut to.r10, from.and_then(|f| f.r10.get(i)), i),
         "square" => set(&mut to.square, from.and_then(|f| f.square.get(i)), i),
         "exputt" => set(&mut to.exputt, from.and_then(|f| f.exputt.get(i)), i),
+        "webcam_putt" => set(
+            &mut to.webcam_putt,
+            from.and_then(|f| f.webcam_putt.get(i)),
+            i,
+        ),
         "trackball" => set(&mut to.trackball, from.and_then(|f| f.trackball.get(i)), i),
         "mock_monitor" => set(
             &mut to.mock_monitor,
@@ -899,6 +910,7 @@ pub(super) fn section_json(
         "r10" => get(&config.r10, i),
         "square" => get(&config.square, i),
         "exputt" => get(&config.exputt, i),
+        "webcam_putt" => get(&config.webcam_putt, i),
         "trackball" => get(&config.trackball, i),
         "mock_monitor" => get(&config.mock_monitor, i),
         "openconnect_server" => get(&config.openconnect_server, i),
@@ -1031,6 +1043,18 @@ pub(super) fn apply_actor_to_config(
                             enabled: dev.enabled,
                             impact_lead_s: impact_lead_value(&dev.impact_lead).flatten(),
                             driver: dev.exputt_config(),
+                        },
+                    );
+                }
+                "webcam_putt" => {
+                    config.webcam_putt.insert(
+                        dev.id.clone(),
+                        flighthook::WebcamPuttSection {
+                            actor_id: actor_id.clone(),
+                            name: dev.name.clone(),
+                            enabled: dev.enabled,
+                            impact_lead_s: impact_lead_value(&dev.impact_lead).flatten(),
+                            driver: dev.webcam_putt_config(),
                         },
                     );
                 }

@@ -12,6 +12,7 @@ mod software_form;
 #[cfg(test)]
 mod tests;
 mod trackball;
+mod webcam_putt;
 mod widgets;
 
 pub(crate) use actor_fields::*;

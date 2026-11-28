@@ -8,6 +8,7 @@ use flighthook_openconnect::client::Config as OpenConnectClientConfig;
 use flighthook_openconnect::server::Config as OpenConnectServerConfig;
 use flighthook_pureplay::accessory::Config as PureplayAccessoryConfig;
 use flighthook_pureplay::connect::Config as PureplayConfig;
+use flighthook_putting::config::Config as WebcamPuttConfig;
 use flightrelay::config::DriverConfig;
 use flightrelay::mock::MockConfig;
 use flightrelay::{Distance, Velocity};
@@ -60,6 +61,8 @@ mod simulator_route_tests;
 mod square_section_tests;
 #[cfg(test)]
 mod trackball_section_tests;
+#[cfg(test)]
+mod webcam_putt_section_tests;
 
 pub use cameras::*;
 pub use devices::*;
@@ -240,6 +243,10 @@ pub struct FlighthookConfig {
     pub square: std::collections::HashMap<String, SquareSection>,
     #[serde(default, skip_serializing_if = "std::collections::HashMap::is_empty")]
     pub exputt: std::collections::HashMap<String, ExPuttSection>,
+    /// Webcam putting cards (alpha): a camera above the mat that measures
+    /// putts.
+    #[serde(default, skip_serializing_if = "std::collections::HashMap::is_empty")]
+    pub webcam_putt: std::collections::HashMap<String, WebcamPuttSection>,
     /// Trackball launch monitors (alpha): a trackball or mouse turned into
     /// a full shot (Linux).
     #[serde(default, skip_serializing_if = "std::collections::HashMap::is_empty")]

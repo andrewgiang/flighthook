@@ -55,6 +55,7 @@ pub(crate) const ACTOR_TYPES: &[(&str, CardGroup)] = &[
     ("r10", CardGroup::LaunchMonitors),
     ("square", CardGroup::LaunchMonitors),
     ("exputt", CardGroup::LaunchMonitors),
+    ("webcam_putt", CardGroup::LaunchMonitors),
     ("trackball", CardGroup::LaunchMonitors),
     ("mock_monitor", CardGroup::LaunchMonitors),
     ("openconnect_server", CardGroup::LaunchMonitors),
@@ -178,6 +179,15 @@ impl AddPreset {
         }
     }
 
+    /// This preset in its (+) menu only, not on the welcome screen: a card
+    /// that is set up on its page (a camera to aim) rather than ticked.
+    const fn menu_only(self) -> Self {
+        Self {
+            welcome: false,
+            ..self
+        }
+    }
+
     /// This preset on the welcome screen among the launch monitors.
     const fn welcome_with_launch_monitors(self) -> Self {
         Self {
@@ -208,6 +218,7 @@ const LAUNCH_MONITOR_PRESETS: &[AddPreset] = &[
     preset("R10", "r10", "Garmin R10", ""),
     preset("Square Golf Omni", "square", "Square Golf Omni", ""),
     preset("ExPutt", "exputt", "ExPutt", ""),
+    preset("Webcam Putting", "webcam_putt", "Webcam Putting", "").menu_only(),
     preset("Trackball", "trackball", "Trackball", ""),
     preset(
         "Open Connect Server",
@@ -481,6 +492,7 @@ mod tests {
             "r10",
             "square",
             "exputt",
+            "webcam_putt",
             "trackball",
             "mock_monitor",
             "openconnect_server",
@@ -515,6 +527,7 @@ mod tests {
             r10: _,
             square: _,
             exputt: _,
+            webcam_putt: _,
             trackball: _,
             mock_monitor: _,
             openconnect_server: _,
@@ -533,6 +546,7 @@ mod tests {
             "r10",
             "square",
             "exputt",
+            "webcam_putt",
             "trackball",
             "mock_monitor",
             "openconnect_server",
@@ -687,6 +701,7 @@ mod tests {
                 ("R10", "r10", "Garmin R10", ""),
                 ("Square Golf Omni", "square", "Square Golf Omni", ""),
                 ("ExPutt", "exputt", "ExPutt", ""),
+                ("Webcam Putting", "webcam_putt", "Webcam Putting", ""),
                 ("Trackball", "trackball", "Trackball", ""),
                 (
                     "Open Connect Server",
@@ -748,7 +763,7 @@ mod tests {
             .collect();
         labels.sort_unstable();
         labels.dedup();
-        assert_eq!(labels.len(), 11);
+        assert_eq!(labels.len(), 12);
     }
 
     /// The Trackball is offered only where the server can read one; the

@@ -22,6 +22,9 @@ pub enum ShotSource {
     Square,
     /// ExPutt RG (threeputt).
     ExPutt,
+    /// Webcam putting (flighthook-putting): a camera above the mat
+    /// measures the putt.
+    WebcamPutt,
     /// A trackball turned into a launch monitor (thumbswing): a swing on the
     /// ball becomes a synthesized shot.
     Trackball,
@@ -41,11 +44,12 @@ pub enum ShotSource {
 impl ShotSource {
     /// Every source type.
     #[cfg(test)]
-    pub const ALL: [ShotSource; 9] = [
+    pub const ALL: [ShotSource; 10] = [
         Self::Mevo,
         Self::R10,
         Self::Square,
         Self::ExPutt,
+        Self::WebcamPutt,
         Self::Trackball,
         Self::MockMonitor,
         Self::OpenConnectServer,
@@ -62,9 +66,12 @@ impl ShotSource {
     #[must_use]
     pub fn provenance(self) -> Source {
         match self {
-            Self::Mevo | Self::R10 | Self::Square | Self::ExPutt | Self::OpenConnectServer => {
-                Source::Measured
-            }
+            Self::Mevo
+            | Self::R10
+            | Self::Square
+            | Self::ExPutt
+            | Self::WebcamPutt
+            | Self::OpenConnectServer => Source::Measured,
             Self::Trackball | Self::MockMonitor | Self::AutoChip | Self::PureplayAccessory => {
                 Source::Virtual
             }
@@ -82,6 +89,7 @@ impl ShotSource {
             | Self::R10
             | Self::Square
             | Self::ExPutt
+            | Self::WebcamPutt
             | Self::Trackball
             | Self::MockMonitor
             | Self::OpenConnectServer
@@ -98,7 +106,7 @@ pub(crate) fn every_actor_config() -> flighthook::FlighthookConfig {
         CameraSection, ExPuttSection, FlighthookConfig, MevoSection, MockMonitorSection,
         OpenConnectClientSection, OpenConnectServerSection, PureplayAccessorySection,
         PureplaySection, R10Section, RandomClubSection, SquareSection, TrackballSection,
-        WebserverSection,
+        WebcamPuttSection, WebserverSection,
     };
     let mut config = FlighthookConfig::default();
     config.webserver.insert(
@@ -112,6 +120,9 @@ pub(crate) fn every_actor_config() -> flighthook::FlighthookConfig {
     config.r10.insert("0".into(), R10Section::default());
     config.square.insert("0".into(), SquareSection::default());
     config.exputt.insert("0".into(), ExPuttSection::default());
+    config
+        .webcam_putt
+        .insert("0".into(), WebcamPuttSection::default());
     config
         .trackball
         .insert("0".into(), TrackballSection::default());
@@ -167,6 +178,7 @@ mod tests {
                 (ShotSource::R10, Measured, false),
                 (ShotSource::Square, Measured, false),
                 (ShotSource::ExPutt, Measured, false),
+                (ShotSource::WebcamPutt, Measured, false),
                 (ShotSource::Trackball, Virtual, false),
                 (ShotSource::MockMonitor, Virtual, false),
                 (ShotSource::OpenConnectServer, Measured, false),
@@ -194,7 +206,7 @@ mod tests {
         ];
         let config = super::every_actor_config();
         let resolved = super::super::resolve_actors(&config);
-        assert_eq!(resolved.len(), 13, "one actor per section");
+        assert_eq!(resolved.len(), 14, "one actor per section");
         let mut sources = Vec::new();
         for ra in &resolved {
             let (section, _) = ra.id.split_once('.').expect("type.index");
@@ -213,6 +225,7 @@ mod tests {
                 ("r10", ShotSource::R10),
                 ("square", ShotSource::Square),
                 ("exputt", ShotSource::ExPutt),
+                ("webcam_putt", ShotSource::WebcamPutt),
                 ("trackball", ShotSource::Trackball),
                 ("mock_monitor", ShotSource::MockMonitor),
                 ("openconnect_server", ShotSource::OpenConnectServer),
